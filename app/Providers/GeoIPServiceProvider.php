@@ -11,7 +11,11 @@ class GeoIPServiceProvider extends ServiceProvider {
      */
     public function register() {
         $this->app->singleton('geoip', function ($app) {
-            $dbPath = storage_path('app/public/mindmax/GeoLite2-City.mmdb'); // Đường dẫn đến file GeoIP
+            $dbPath = storage_path('app/public/mindmax/GeoLite2-City.mmdb');
+            if (! is_file($dbPath)) {
+                return null;
+            }
+
             return new Reader($dbPath);
         });
     }

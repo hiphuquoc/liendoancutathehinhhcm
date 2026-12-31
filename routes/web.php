@@ -479,6 +479,7 @@ Route::get('/viewConfirm', [OrderPublic::class, 'viewConfirm'])->name('main.view
 Route::get('/showSortBoxInCategoryTag', [CategoryBlogPublic::class, 'showSortBoxInCategoryTag'])->name('main.showSortBoxInCategoryTag');
 /* sitemap */
 Route::get('sitemap.xml', fn () => SitemapController::serve('sitemap.xml'))->name('sitemap.main');
+Route::get('share-card.jpg', [\App\Http\Controllers\ShareCardController::class, 'show'])->name('share-card');
 Route::get('sitemap/{type}.xml', fn ($type) => SitemapController::serve("sitemap/{$type}.xml"))->where('type', '[a-zA-Z0-9_-]+')->name('sitemap.child');
 Route::get('sitemap/{language}/{type}.xml', fn ($language, $type) => SitemapController::legacy(request(), $language, $type))->where('language', '[a-z]{2}')->where('type', '[a-zA-Z0-9_-]+')->name('sitemap.childForLanguage');
 /* AJAX */

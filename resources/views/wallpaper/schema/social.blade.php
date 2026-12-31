@@ -1,48 +1,30 @@
 @php
-    $title              = $itemSeo->seo_title ?? $item->seo->seo_title ?? null;
-    $description        = $itemSeo->seo_description ?? $item->seo->seo_description ?? null;
-    $url                = !empty($itemSeo->link_canonical) ? $itemSeo->source->slug_full : $itemSeo->slug_full;
-    $urlFull            = !empty($url) ? env('APP_URL').'/'.$url : env('APP_URL');
-    /* image */
-    $imagePage          = public_path(config('image.default'));
-    if(!empty($item->seo->image)) $imagePage = \App\Helpers\Image::getUrlImageCloud($item->seo->image);
-    /* author */
-    $author             = $itemSeo->rating_author_name ?? $item->seo->rating_author_name ?? config('main_'.env('APP_NAME').'.info.'.env('APP_NAME').'.author_name');
-    /* lấy giá theo ngôn ngữ */
-    $tmp            = \App\Helpers\Number::getPriceByLanguage($lowPrice, $language);
-    $lowPrice       = $tmp['number'];
-    $currency       = $tmp['currency'];
-    $tmp            = \App\Helpers\Number::getPriceByLanguage($highPrice, $language);
-    $highPrice      = $tmp['number'];
+    $seoMeta = $itemSeo ?? (is_object($item ?? null) ? ($item->seo ?? null) : null);
+    $title = $seoMeta?->seo_title ?? $item?->seo?->seo_title ?? config('schema.name');
+    $description = $seoMeta?->seo_description ?? $item?->seo?->seo_description ?? config('schema.description');
+    $url = !empty($seoMeta->link_canonical)
+        ? ($seoMeta->source ? $seoMeta->source->slug_full : $seoMeta->slug_full)
+        : ($seoMeta->slug_full ?? null);
+    $urlFull = !empty($url) ? rtrim((string) config('app.url'), '/').'/'.ltrim((string) $url, '/') : rtrim((string) config('app.url'), '/');
+    $imagePage = config('image.default');
+    if (!empty($item->seo->image)) {
+        $imagePage = \App\Helpers\Image::getUrlImageCloud($item->seo->image);
+    } elseif (!empty($seoMeta->image)) {
+        $imagePage = \App\Helpers\Image::getUrlImageCloud($seoMeta->image);
+    }
+    $author = $seoMeta->rating_author_name ?? ($item->seo->rating_author_name ?? null);
+    $share = \App\Support\Share\ShareMeta::build([
+        'title' => $title,
+        'description' => $description,
+        'canonical' => $urlFull,
+        'image' => $imagePage,
+        'type' => $ogType ?? 'website',
+        'seo_type' => $seoMeta->type ?? ($item->seo->type ?? ''),
+        'locale' => (($language ?? 'vi') === 'en') ? 'en_US' : 'vi_VN',
+        'site_name' => config('app.name'),
+        'published' => !empty($seoMeta->created_at) ? date('c', strtotime($seoMeta->created_at)) : '',
+        'modified' => !empty($seoMeta->updated_at) ? date('c', strtotime($seoMeta->updated_at)) : '',
+        'twitter_creator' => $author,
+    ]);
 @endphp
-<title>{{ $title }}</title>
-<meta name="description" content="{{ $description }}" />
-<link rel="canonical" href="{{ $urlFull==env('APP_URL').'/vi' ? env('APP_URL') : $urlFull }}" />
-<meta property="og:locale" content="vi_VN" />
-<meta property="article:published_time" content="{{ date('c', strtotime($itemSeo->created_at)) }}" />
-<meta property="article:modified_time" content="{{ date('c', strtotime($itemSeo->updated_at)) }}" />
-<meta property="og:title" content="{{ $title }}" />
-<meta property="og:description" content="{{ $description }}" />
-<meta property="og:image" content="{{ $imagePage }}" />
-<meta property="og:image:secure_url" content="{{ $imagePage }}" />
-<meta property="og:image:type" content="image/webp" />
-<meta property="og:image:width" content="800" />
-<meta property="og:image:height" content="533" />
-<meta property="og:image:alt" content="{{ $title }}" />
-<meta property="og:url" content="{{ $urlFull }}" />
-<meta property="og:site_name" content="{{ $title }}" />
-<meta property="og:type" content="website" />
-@if(!empty($lowPrice)&&!empty($highPrice))
-    @if($lowPrice>=$highPrice)
-        <meta property="og:price:amount" content="{{ $lowPrice }}" />
-    @else 
-        <meta property="og:price:amount:minimum" content="{{ $lowPrice }}" />
-        <meta property="og:price:amount:maximum" content="{{ $highPrice }}" />
-    @endif
-    <meta property="og:price:currency" content="{{ $currency }}" />
-@endif
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="{{ $title }}" />
-<meta name="twitter:description" content="{{ $description }}" />
-<meta name="twitter:creator" content="{{ $author }}" />
-<meta name="twitter:image" content="{{ $imagePage }}" />
+@include('share.meta', ['share' => $share])

@@ -1,64 +1,46 @@
-@if(!empty($data)&&$data->isNotEmpty())
-    @php
-        $xhtml              = null;
-        $i                  = 1;
-        foreach($data as $d){
-            if(!empty($d->seo)){
-                if($d->seo->type=='product_info'){ /* xử lý cho phần tử con là product_info */
-                    foreach($d->prices as $price){
-                        foreach($price->wallpapers as $w){
-                            if($i!=1) $xhtml .= ', ';
-                            $urlImage   = \App\Helpers\Image::getUrlImageCloud($w->infoWallpaper->file_cloud_wallpaper);
-                            $name           = null;
-                            $description    = null;
-                            foreach($d->seos as $s){
-                                if(!empty($s->infoSeo->language)&&$s->infoSeo->language==$language) {
-                                    $name           = $s->infoSeo->seo_title ?? $d->seo->seo_title;
-                                    $description    = $s->infoSeo->seo_description ?? $s->seo->seo_description;
-                                    break;
-                                }
-                            }
-                            $xhtml      .= '{
-                                                "@type": "ImageObject",
-                                                "contentUrl": "'.$urlImage.'",
-                                                "name": "'.$name.'",
-                                                "description": "'.$description.'"
-                                            }';
-                            ++$i;
-                        }
-                    }
-                }else if($d->seo->type=='free_wallpaper_info'){ /* xử lý cho phần tử con là free_wallpaper_info */
-                    if($i!=1) $xhtml .= ', ';
-                    $urlImage   = \App\Helpers\Image::getUrlImageCloud($d->file_cloud);
-                    $name           = null;
-                    $description    = null;
-                    foreach($d->seos as $s){
-                        if(!empty($s->infoSeo->language)&&$s->infoSeo->language==$language) {
-                            $name           = $s->infoSeo->seo_title ?? $d->seo->seo_title;
-                            $description    = $s->infoSeo->seo_description ?? $s->seo->seo_description;
-                            break;
-                        }
-                    }
-                    $xhtml      .= '{
-                                        "@type": "ImageObject",
-                                        "contentUrl": "'.$urlImage.'",
-                                        "name": "'.$name.'",
-                                        "description": "'.$description.'"
-                                    }';
-                    ++$i;
-                }
+@php
+    $images = [];
+    $lang = $language ?? 'vi';
+    foreach (($data ?? []) as $row) {
+        $seo = $row->seo ?? null;
+        $type = $seo->type ?? '';
+        $name = $seo->seo_title ?? $seo->title ?? '';
+        $description = $seo->seo_description ?? '';
+        foreach (($row->seos ?? []) as $rel) {
+            if (($rel->infoSeo->language ?? null) === $lang) {
+                $name = $rel->infoSeo->seo_title ?? $name;
+                $description = $rel->infoSeo->seo_description ?? $description;
+                break;
             }
         }
-    @endphp
-    @if(!empty($xhtml))
-        <script type="application/ld+json">
-            {
-                "@context": "https://schema.org",
-                "@type": "ItemList",
-                "itemListElement": [
-                    {!! $xhtml !!}
-                ]
+        if ($type === 'product_info') {
+            foreach (($row->prices ?? []) as $price) {
+                foreach (($price->wallpapers ?? []) as $wallpaper) {
+                    $file = $wallpaper->infoWallpaper->file_cloud_wallpaper ?? '';
+                    if ($file === '') {
+                        continue;
+                    }
+                    $images[] = [
+                        '@type' => 'ImageObject',
+                        'contentUrl' => \App\Helpers\Image::getUrlImageCloud($file),
+                        'name' => $name,
+                        'description' => $description,
+                    ];
+                }
             }
-        </script>
-    @endif
+        } elseif ($type === 'free_wallpaper_info' && ! empty($row->file_cloud)) {
+            $images[] = [
+                '@type' => 'ImageObject',
+                'contentUrl' => \App\Helpers\Image::getUrlImageCloud($row->file_cloud),
+                'name' => $name,
+                'description' => $description,
+            ];
+        }
+    }
+@endphp
+@if($images !== [])
+{!! \App\Support\Schema\JsonLd::script([
+    '@context' => 'https://schema.org',
+    '@graph' => $images,
+]) !!}
 @endif

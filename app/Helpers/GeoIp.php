@@ -5,7 +5,10 @@ namespace App\Helpers;
 class GeoIp {
 
     public static function getLocation(){
-        $reader = app('geoip'); // Lấy instance từ container
+        $reader = app('geoip');
+        if ($reader === null) {
+            return ['error' => 'Unable to determine location'];
+        }
         $ip = request()->ip();
 
         // Kiểm tra nếu đang chạy trên localhost, gán IP public để test

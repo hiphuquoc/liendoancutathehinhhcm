@@ -18,9 +18,10 @@ class SettingController extends Controller {
 
     public static function settingIpVisitor(){
         $infoCountry    = GeoIP::getLocation();
+        $isoCode = $infoCountry['iso_code'] ?? 'VN';
         // Lấy hệ số giá từ bảng ISO3166
         $tmp    = ISO3166::select('percent_discount')
-                    ->where('alpha_2', $infoCountry['iso_code'])
+                    ->where('alpha_2', $isoCode)
                     ->first();
         $percentDiscount = $tmp->percent_discount ?? 1;
         if(!empty($infoCountry['country_name'])&&!empty($infoCountry['iso_code'])){

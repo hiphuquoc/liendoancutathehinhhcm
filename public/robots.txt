@@ -1,2 +1,4 @@
 User-agent: *
 Disallow:
+
+Sitemap: https://liendoancutathehinhhcm.com.vn/sitemap.xml

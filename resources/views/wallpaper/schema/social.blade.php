@@ -16,7 +16,7 @@
         'type' => $ogType ?? 'website',
         'seo_type' => $seoMeta->type ?? ($item->seo->type ?? ''),
         'locale' => (($language ?? 'vi') === 'en') ? 'en_US' : 'vi_VN',
-        'site_name' => config('app.name'),
+        'site_name' => config('schema.name', config('app.name')),
         'published' => !empty($seoMeta->created_at) ? date('c', strtotime($seoMeta->created_at)) : (!empty($item->seo->created_at) ? date('c', strtotime($item->seo->created_at)) : ''),
         'modified' => !empty($seoMeta->updated_at) ? date('c', strtotime($seoMeta->updated_at)) : (!empty($item->seo->updated_at) ? date('c', strtotime($item->seo->updated_at)) : ''),
         'twitter_creator' => $author,

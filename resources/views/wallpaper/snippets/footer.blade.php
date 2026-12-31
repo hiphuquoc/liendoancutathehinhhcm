@@ -35,7 +35,7 @@
         </div>
         <div class="col-lg-6 col-sm-6 col-xs-12">
           <div class="footer-tag-">
-            <p>Bản quyền ® 2024 <a href="https://name.com.vn" aria-label="Name.com.vn">Name</a>. Thiết kế và phát triển bởi Phạm Văn Phú. Mọi quyền được bảo lưu.</p>
+            <p>Bản quyền ® {{ date('Y') }} <a href="{{ url('/') }}" aria-label="{{ config('schema.name') }}">{{ config('schema.name') }}</a>. Thiết kế và phát triển bởi Phạm Văn Phú. Mọi quyền được bảo lưu.</p>
           </div>
         </div>
         <div class="col-lg-6 col-sm-6 col-xs-12">

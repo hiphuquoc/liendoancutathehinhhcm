@@ -9,7 +9,7 @@ return [
     'commerce_kind' => 'product',
     'language' => 'vi',
     'home_label' => 'Trang chủ',
-    'logo' => '',
+    'logo' => 'https://storage.googleapis.com/liendoan-new/storage/images/logo-liendoancuta-1.webp',
     'image' => '',
     'email' => '',
     'telephone' => '',

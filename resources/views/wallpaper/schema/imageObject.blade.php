@@ -40,7 +40,7 @@
 @endphp
 @if($images !== [])
 {!! \App\Support\Schema\JsonLd::script([
-    '@context' => 'https://schema.org',
+    '@@context' => 'https://schema.org',
     '@graph' => $images,
 ]) !!}
 @endif

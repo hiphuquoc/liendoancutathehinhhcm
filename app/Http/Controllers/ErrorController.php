@@ -1,18 +1,20 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Seo;
-use Illuminate\Http\Request;
-use App\Models\CheckSeo as CheckSeoModel;
-use Illuminate\Support\Facades\Redirect;
 
-class ErrorController extends Controller {
+use Illuminate\Http\Response;
 
-    public static function error404(){
-        // if($request->ajax()){
-        //     return response()->json(['status' => '404']);
-        // }
-        return Redirect::to(route('main.home'), 301);
+class ErrorController extends Controller
+{
+    public static function error404(): Response
+    {
+        $request = request();
+        if ($request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
+            return response('Not Found', 404);
+        }
+
+        return response()
+            ->view('errors.not-found', [], 404)
+            ->header('X-Robots-Tag', 'noindex, follow');
     }
-
 }

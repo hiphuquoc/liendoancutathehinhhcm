@@ -188,6 +188,20 @@ class RoutingController extends Controller{
                                             ->first();
                     $xhtml              = view('wallpaper.teacherDetail.index', compact('item', 'itemSeo', 'language', 'breadcrumb'))->render();
                 }
+                /* ===== Document ==== */
+                if($itemSeo->type=='document_info'){
+                    $flagMatch          = true;
+                    $item               = Document::select('*')
+                                            ->whereHas('seos', function($query) use($idSeo){
+                                                $query->where('seo_id', $idSeo);
+                                            })
+                                            ->with('seo', 'seos.infoSeo.contents')
+                                            ->first();
+                    if(empty($item) || (isset($item->status) && (int) $item->status !== 1)){
+                        return \App\Http\Controllers\ErrorController::error404();
+                    }
+                    $xhtml              = view('wallpaper.document.detail', compact('item', 'itemSeo', 'language', 'breadcrumb'))->render();
+                }
                 /* ===== Athlete (VĐV) ==== */
                 if($itemSeo->type=='athlete_info'){
                     $flagMatch          = true;

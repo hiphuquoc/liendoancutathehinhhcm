@@ -141,6 +141,25 @@ class ShareSchemaTest extends TestCase
     }
 
 
+    public function test_document_page_has_share_card_and_schema(): void
+    {
+        $path = '/tai-lieu/tai-lieu-khoa-dao-tao-nguoi-huong-dan-tap-luyen-mon-the-hinh-va-fitness';
+        ob_start();
+        $response = $this->get($path);
+        $html = (string) ob_get_clean();
+        if ($html === '') {
+            $html = (string) $response->getContent();
+        }
+        if ($response->status() === 404 && app()->environment('testing')) {
+            $this->markTestSkipped('Tài liệu chưa có trong database test.');
+        }
+        $response->assertOk();
+        $this->assertStringContainsString('share-card.jpg?', $html);
+        $this->assertStringContainsString('schema.org', $html);
+        $this->assertStringContainsString('Tài liệu Khóa Đào Tạo', $html);
+        $this->assertJsonLdContext($html);
+    }
+
     public function test_blank_image_is_not_used_for_share_card(): void
     {
         if (! function_exists('imagecreatetruecolor')) {

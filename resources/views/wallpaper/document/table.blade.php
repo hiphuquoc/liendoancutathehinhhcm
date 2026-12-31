@@ -14,7 +14,13 @@
           @foreach($documents as $document)
             <tr>
               <td>{{ $loop->index + 1 }}</td>
-              <td>{{ $document->seo->title }}</td>
+              <td>
+                @if(!empty($document->seo->slug_full))
+                  <a href="{{ url('/'.$document->seo->slug_full) }}">{{ $document->seo->title }}</a>
+                @else
+                  {{ $document->seo->title }}
+                @endif
+              </td>
               <td>{{ date('d/m/Y', strtotime($document->seo->created_at)) }}</td>
               @php
                 $urlFile = \App\Helpers\Image::getUrlImageCloud($document->file_cloud);

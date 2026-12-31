@@ -478,9 +478,9 @@ Route::get('/viewConfirm', [OrderPublic::class, 'viewConfirm'])->name('main.view
 /* category blog */
 Route::get('/showSortBoxInCategoryTag', [CategoryBlogPublic::class, 'showSortBoxInCategoryTag'])->name('main.showSortBoxInCategoryTag');
 /* sitemap */
-Route::get('sitemap.xml', [SitemapController::class, 'main'])->name('sitemap.main');
-Route::get('sitemap/{type}.xml', [SitemapController::class, 'child'])->name('sitemap.child');
-Route::get('sitemap/{language}/{type}.xml', [SitemapController::class, 'childForLanguage'])->name('sitemap.childForLanguage');
+Route::get('sitemap.xml', fn () => SitemapController::serve('sitemap.xml'))->name('sitemap.main');
+Route::get('sitemap/{type}.xml', fn ($type) => SitemapController::serve("sitemap/{$type}.xml"))->where('type', '[a-zA-Z0-9_-]+')->name('sitemap.child');
+Route::get('sitemap/{language}/{type}.xml', fn ($language, $type) => SitemapController::legacy(request(), $language, $type))->where('language', '[a-z]{2}')->where('type', '[a-zA-Z0-9_-]+')->name('sitemap.childForLanguage');
 /* AJAX */
 Route::get('/buildTocContentMain', [AjaxController::class, 'buildTocContentMain'])->name('main.buildTocContentMain');
 Route::get('/loadLoading', [AjaxController::class, 'loadLoading'])->name('ajax.loadLoading');
